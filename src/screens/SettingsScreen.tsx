@@ -1,6 +1,7 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
-import { globalStyles, COLORS } from '../styles/globalStyles';
+import { Alert, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { COLORS, globalStyles } from '../styles/globalStyles';
+import { authActions } from '../utils/auth';
 import { storage } from '../utils/storage';
 
 export default function SettingsScreen() {
@@ -11,14 +12,31 @@ export default function SettingsScreen() {
     ]);
   };
 
+  const handleLogout = () => {
+    Alert.alert("Log out?", "Are you sure you want to log out?", [
+      { text: "Cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: async () => {
+          await authActions.logout();
+        },
+      },
+    ]);
+  };
+
   return (
-    <View style={globalStyles.container}>
-      <Text style={globalStyles.title}>Hearth Health & Settings</Text>
-      <Text style={globalStyles.subtitle}>Manage your profile details</Text>
+    <SafeAreaView style={globalStyles.container} edges={['top']}>
+      <Text style={globalStyles.title}>Settings</Text>
+      <Text style={globalStyles.subtitle}>Manage your account and data</Text>
 
       <TouchableOpacity style={[globalStyles.button, { backgroundColor: COLORS.pastelPink }]} onPress={clearAllData}>
         <Text style={[globalStyles.buttonText, { color: COLORS.textDark }]}>Clear All Application Data</Text>
       </TouchableOpacity>
-    </View>
+
+      <TouchableOpacity style={globalStyles.buttonDanger} onPress={handleLogout}>
+        <Text style={globalStyles.buttonDangerText}>Log Out</Text>
+      </TouchableOpacity>
+    </SafeAreaView>
   );
 }

@@ -1,17 +1,18 @@
-// src/screens/DashboardScreen.tsx
 import { useIsFocused } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import {
+  Alert,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '../styles/globalStyles';  // Only COLORS
-import { dashboardStyles } from '../styles/dashboardStyles';  // All styles from here
+import { dashboardStyles } from '../styles/dashboardStyles';
+import { COLORS } from '../styles/globalStyles';
 import { Habit, storage, UserProfile } from '../utils/storage';
+
 
 export default function DashboardScreen({ navigation }: any) {
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -39,21 +40,29 @@ export default function DashboardScreen({ navigation }: any) {
   };
 
   const toggleComplete = async (id: string) => {
-    const today = new Date().toISOString().split('T')[0];
-    const updated = habits.map(h => {
-      if (h.id === id) {
-        const hasCompletedToday = h.history.includes(today);
-        const nextHistory = hasCompletedToday
-          ? h.history.filter(d => d !== today)
-          : [...h.history, today];
-        const nextStreak = hasCompletedToday ? Math.max(0, h.streak - 1) : h.streak + 1;
-        return { ...h, history: nextHistory, streak: nextStreak };
-      }
-      return h;
-    });
-    setHabits(updated);
-    await storage.saveHabits(updated);
-  };
+  const today = new Date().toISOString().split('T')[0];
+  const previouslyCompleted = habits.find(h => h.id === id)?.history.includes(today);
+
+  const updated = habits.map(h => {
+    if (h.id === id) {
+      const hasCompletedToday = h.history.includes(today);
+      const nextHistory = hasCompletedToday
+        ? h.history.filter(d => d !== today)
+        : [...h.history, today];
+      const nextStreak = hasCompletedToday ? Math.max(0, h.streak - 1) : h.streak + 1;
+      return { ...h, history: nextHistory, streak: nextStreak };
+    }
+    return h;
+  });
+
+  const nowCompleted = updated.find(h => h.id === id)?.history.includes(today);
+  if (nowCompleted && !previouslyCompleted) {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }
+
+  setHabits(updated);
+  await storage.saveHabits(updated);
+};
 
   const today = new Date().toISOString().split('T')[0];
   const totalHabits = habits.length;
@@ -62,12 +71,11 @@ export default function DashboardScreen({ navigation }: any) {
   const bestStreak = habits.reduce((max, h) => Math.max(max, h.streak), 0);
   const todayHabits = habits.filter(h => !h.history.includes(today));
 
-  // If no profile - uses dashboardStyles
+  // If no profile yet
   if (!hasProfile) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background, padding: 20 }} edges={['top']}>
         <View style={dashboardStyles.setupContainer}>
-          <Text style={dashboardStyles.setupEmoji}>👋</Text>
           <Text style={dashboardStyles.setupTitle}>Welcome!</Text>
           <Text style={dashboardStyles.setupSubtitle}>
             Please set up your profile first to personalize your experience.
@@ -99,52 +107,17 @@ export default function DashboardScreen({ navigation }: any) {
         <View style={dashboardStyles.header}>
           <View>
             <Text style={dashboardStyles.greeting}>
-              Hello, {profile?.name || 'User'}! 👋
+              Hello, {profile?.name || 'User'}
             </Text>
-            <Text style={dashboardStyles.subGreeting}>Let's make today productive</Text>
+            <Text style={dashboardStyles.subGreeting}>Let's make today a productivity win!</Text>
           </View>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={dashboardStyles.avatar}
             onPress={() => navigation.navigate('ProfileSetup', { isEditing: true })}
           >
-            <Text style={dashboardStyles.avatarText}>{profile?.avatar || '👤'}</Text>
+            <Text style={dashboardStyles.avatarText}>{profile?.avatar || ''}</Text>
           </TouchableOpacity>
         </View>
-
-        {/* Nutrition Stats */}
-        {profile && profile.dailyCalories > 0 && (
-          <View style={[dashboardStyles.nutritionCard, { backgroundColor: COLORS.pastelYellow }]}>
-            <View style={dashboardStyles.nutritionHeader}>
-              <Text style={dashboardStyles.nutritionTitle}>Daily Nutrition</Text>
-              <Text style={dashboardStyles.nutritionCalories}>{profile.dailyCalories} cal</Text>
-            </View>
-            <View style={dashboardStyles.nutritionRow}>
-              <View style={dashboardStyles.nutritionItem}>
-                <Text style={dashboardStyles.nutritionValue}>{profile.protein}g</Text>
-                <Text style={dashboardStyles.nutritionLabel}>Protein</Text>
-              </View>
-              <View style={dashboardStyles.nutritionItem}>
-                <Text style={dashboardStyles.nutritionValue}>{profile.fats}g</Text>
-                <Text style={dashboardStyles.nutritionLabel}>Fats</Text>
-              </View>
-              <View style={dashboardStyles.nutritionItem}>
-                <Text style={dashboardStyles.nutritionValue}>{profile.carbs}g</Text>
-                <Text style={dashboardStyles.nutritionLabel}>Carbs</Text>
-              </View>
-              <View style={dashboardStyles.nutritionItem}>
-                <Text style={dashboardStyles.nutritionValue}>{profile.sod}%</Text>
-                <Text style={dashboardStyles.nutritionLabel}>SOD</Text>
-              </View>
-            </View>
-            <TouchableOpacity 
-              style={dashboardStyles.seeProgress}
-              onPress={() => navigation.navigate('Stats')}
-            >
-              <Text style={dashboardStyles.seeProgressText}>Today ▼</Text>
-              <Text style={dashboardStyles.seeProgressSub}>See Progress</Text>
-            </TouchableOpacity>
-          </View>
-        )}
 
         {/* Today's Habits */}
         <View style={dashboardStyles.sectionHeader}>
@@ -175,24 +148,22 @@ export default function DashboardScreen({ navigation }: any) {
           ))
         ) : (
           <View style={dashboardStyles.emptyContainer}>
-            <Text style={dashboardStyles.emptyEmoji}>🎉</Text>
             <Text style={dashboardStyles.emptyText}>All done for today!</Text>
-            <Text style={dashboardStyles.emptySub}>Great job! Keep it up! 💪</Text>
+            <Text style={dashboardStyles.emptySub}>Great job! Keep it up! </Text>
           </View>
         )}
 
         {/* Health Cards */}
         <View style={dashboardStyles.sectionHeader}>
-          <Text style={dashboardStyles.sectionTitle}>Health Health</Text>
-          <Text style={dashboardStyles.sectionSub}>Enjoy Life to the Fullest.</Text>
+          <Text style={dashboardStyles.sectionTitle}>Your Health</Text>
+          <Text style={dashboardStyles.sectionSub}>A quick daily check-in</Text>
         </View>
 
         <View style={dashboardStyles.healthGrid}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[dashboardStyles.healthCard, { backgroundColor: COLORS.pastelPink }]}
             onPress={() => Alert.alert('Sleep Quality', `Your sleep quality: ${profile?.sleepQuality || 0}/10`)}
           >
-            <Text style={dashboardStyles.healthEmoji}>😴</Text>
             <Text style={dashboardStyles.healthTitle}>Sleep quality</Text>
             <Text style={dashboardStyles.healthSub}>{profile?.sleepQuality || 0}/10</Text>
             <View style={dashboardStyles.healthCheck}>
@@ -200,23 +171,22 @@ export default function DashboardScreen({ navigation }: any) {
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[dashboardStyles.healthCard, { backgroundColor: COLORS.pastelBlue }]}
             onPress={() => {
               const bmi = profile?.bmi || 0;
-              const category = bmi < 18.5 ? 'Underweight' : 
-                              bmi < 25 ? 'Normal' : 
+              const category = bmi < 18.5 ? 'Underweight' :
+                              bmi < 25 ? 'Normal' :
                               bmi < 30 ? 'Overweight' : 'Obese';
               Alert.alert('BMI', `Your BMI: ${bmi} - ${category}`);
             }}
           >
-            <Text style={dashboardStyles.healthEmoji}>⚖️</Text>
             <Text style={dashboardStyles.healthTitle}>BMI</Text>
             <Text style={dashboardStyles.healthSub}>
-              {profile?.bmi && profile.bmi > 0 ? 
-                `${profile.bmi} - ${profile.bmi < 18.5 ? 'Underweight' : 
-                 profile.bmi < 25 ? 'Normal' : 
-                 profile.bmi < 30 ? 'Overweight' : 'Obese'}` 
+              {profile?.bmi && profile.bmi > 0 ?
+                `${profile.bmi} - ${profile.bmi < 18.5 ? 'Underweight' :
+                 profile.bmi < 25 ? 'Normal' :
+                 profile.bmi < 30 ? 'Overweight' : 'Obese'}`
                 : 'Not set'}
             </Text>
             <View style={dashboardStyles.healthCheck}>

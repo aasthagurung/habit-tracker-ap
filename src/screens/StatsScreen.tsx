@@ -1,6 +1,7 @@
 import { useIsFocused } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, globalStyles } from '../styles/globalStyles';
 import { storage } from '../utils/storage';
 
@@ -15,16 +16,16 @@ export default function StatsScreen() {
   }, [isFocused]);
 
   return (
-    <View style={globalStyles.container}>
-      <Text style={globalStyles.title}>Audience Flow</Text>
-      <Text style={globalStyles.subtitle}>Your Consistency Breakdown</Text>
+    <SafeAreaView style={globalStyles.container} edges={['top']}>
+      <Text style={globalStyles.title}>Your Progress</Text>
+      <Text style={globalStyles.subtitle}>See how consistent you've been</Text>
 
       <View style={[globalStyles.card, { backgroundColor: COLORS.pastelPurple }]}>
         <Text style={styles.hugeStat}>{total}</Text>
         <Text style={globalStyles.cardTitle}>Active Habits</Text>
-        <Text style={styles.cardBody}>Keep building your clean daily routines!</Text>
+        <Text style={styles.cardBody}>Keep building your daily routines!</Text>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

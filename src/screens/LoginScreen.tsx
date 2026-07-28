@@ -1,17 +1,17 @@
-// src/screens/LoginScreen.tsx
 import { useState } from 'react';
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, globalStyles } from '../styles/globalStyles';
+import { globalStyles } from '../styles/globalStyles';
+import { authActions } from '../utils/auth';
 import { storage } from '../utils/storage';
 
 export default function LoginScreen({ navigation }: any) {
@@ -26,15 +26,22 @@ export default function LoginScreen({ navigation }: any) {
     }
 
     setIsLoading(true);
-    await storage.setLoginStatus(true);
-    const profile = await storage.getUserProfile();
-    setIsLoading(false);
+    try {
+      await authActions.login(email.trim(), password);
 
-    if (profile && profile.name !== 'User') {
-      // ✅ FIX: Use replace to navigate
-      navigation.replace('MainTabs');
-    } else {
-      navigation.replace('ProfileSetup');
+      await storage.setLoginStatus(true);
+
+      const profile = await storage.getUserProfile();
+      setIsLoading(false);
+
+      if (profile && profile.name) {
+        navigation.replace('MainTabs');
+      } else {
+        navigation.replace('ProfileSetup');
+      }
+    } catch (error: any) {
+      setIsLoading(false);
+      Alert.alert('Login failed', error.message);
     }
   };
 
@@ -84,7 +91,7 @@ export default function LoginScreen({ navigation }: any) {
 
             <TouchableOpacity
               style={globalStyles.loginSignupLink}
-              onPress={() => navigation.navigate('Welcome')}
+              onPress={() => navigation.navigate('Signup')}
             >
               <Text style={globalStyles.loginSignupText}>
                 Don't have an account?{' '}
@@ -92,27 +99,6 @@ export default function LoginScreen({ navigation }: any) {
               </Text>
             </TouchableOpacity>
           </View>
-
-          <View
-            style={[
-              globalStyles.decoCircle,
-              {
-                backgroundColor: COLORS.pastelPink,
-                top: '10%',
-                right: -40,
-              },
-            ]}
-          />
-          <View
-            style={[
-              globalStyles.decoCircle,
-              {
-                backgroundColor: COLORS.pastelYellow,
-                bottom: '20%',
-                left: -40,
-              },
-            ]}
-          />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

@@ -1,13 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
-  ScrollView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, globalStyles } from '../styles/globalStyles';
@@ -19,12 +19,7 @@ export default function ProfileSetupScreen({ navigation, route }: any) {
   const isEditing = route?.params?.isEditing || false;
   const [profile, setProfile] = useState<UserProfile>({
     name: '',
-    avatar: '👤',
-    dailyCalories: 0,
-    protein: 0,
-    fats: 0,
-    carbs: 0,
-    sod: 0,
+    avatar: '',
     sleepQuality: 0,
     bmi: 0,
     weight: 0,
@@ -40,7 +35,9 @@ export default function ProfileSetupScreen({ navigation, route }: any) {
 
   const loadProfile = async () => {
     const data = await storage.getUserProfile();
-    setProfile(data);
+    if (data) {
+      setProfile(data);
+    }
   };
 
   const updateField = (field: keyof UserProfile, value: any) => {
@@ -72,7 +69,6 @@ export default function ProfileSetupScreen({ navigation, route }: any) {
       navigation.goBack();
     } else {
       Alert.alert('Welcome!', 'Your profile has been set up.');
-      // ✅ FIX: Replace the current screen with MainTabs
       navigation.replace('MainTabs');
     }
   };
@@ -90,7 +86,7 @@ export default function ProfileSetupScreen({ navigation, route }: any) {
           <Text style={globalStyles.subtitle}>
             {isEditing
               ? 'Update your personal information'
-              : 'Tell us about yourself to personalize your experience'}
+              : 'Tell us a bit about yourself'}
           </Text>
 
           {/* Avatar Selection */}
@@ -169,64 +165,6 @@ export default function ProfileSetupScreen({ navigation, route }: any) {
               </Text>
             </View>
           )}
-
-          {/* Nutrition */}
-          <Text style={globalStyles.profileSectionTitle}>Nutrition Goals</Text>
-
-          <Text style={globalStyles.inputLabel}>Daily Calories Goal</Text>
-          <TextInput
-            style={globalStyles.inputField}
-            placeholder="2000"
-            value={profile.dailyCalories > 0 ? String(profile.dailyCalories) : ''}
-            onChangeText={(text) => updateField('dailyCalories', parseInt(text) || 0)}
-            keyboardType="numeric"
-          />
-
-          <View style={globalStyles.profileRow}>
-            <View style={globalStyles.profileRowItem}>
-              <Text style={globalStyles.inputLabel}>Protein (g)</Text>
-              <TextInput
-                style={globalStyles.profileSmallInput}
-                placeholder="150"
-                value={profile.protein > 0 ? String(profile.protein) : ''}
-                onChangeText={(text) => updateField('protein', parseFloat(text) || 0)}
-                keyboardType="numeric"
-              />
-            </View>
-            <View style={globalStyles.profileRowItem}>
-              <Text style={globalStyles.inputLabel}>Fats (g)</Text>
-              <TextInput
-                style={globalStyles.profileSmallInput}
-                placeholder="70"
-                value={profile.fats > 0 ? String(profile.fats) : ''}
-                onChangeText={(text) => updateField('fats', parseFloat(text) || 0)}
-                keyboardType="numeric"
-              />
-            </View>
-          </View>
-
-          <View style={globalStyles.profileRow}>
-            <View style={globalStyles.profileRowItem}>
-              <Text style={globalStyles.inputLabel}>Carbs (g)</Text>
-              <TextInput
-                style={globalStyles.profileSmallInput}
-                placeholder="250"
-                value={profile.carbs > 0 ? String(profile.carbs) : ''}
-                onChangeText={(text) => updateField('carbs', parseFloat(text) || 0)}
-                keyboardType="numeric"
-              />
-            </View>
-            <View style={globalStyles.profileRowItem}>
-              <Text style={globalStyles.inputLabel}>SOD (%)</Text>
-              <TextInput
-                style={globalStyles.profileSmallInput}
-                placeholder="20"
-                value={profile.sod > 0 ? String(profile.sod) : ''}
-                onChangeText={(text) => updateField('sod', parseFloat(text) || 0)}
-                keyboardType="numeric"
-              />
-            </View>
-          </View>
 
           <Text style={globalStyles.inputLabel}>Sleep Quality (1-10)</Text>
           <TextInput
