@@ -2,19 +2,19 @@ import { useIsFocused } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import {
-  Alert,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TabScreenProps } from '../navigation/types';
 import { dashboardStyles } from '../styles/dashboardStyles';
 import { COLORS } from '../styles/globalStyles';
 import { Habit, storage, UserProfile } from '../utils/storage';
 
-
-export default function DashboardScreen({ navigation }: any) {
+export default function DashboardScreen({ navigation }: TabScreenProps<'Dashboard'>) {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [hasProfile, setHasProfile] = useState(false);

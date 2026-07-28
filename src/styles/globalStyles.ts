@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 export const COLORS = {
     background: '#F9F6EE',
-    textDark: '#1A1A1A',
+    textDark: '#000000',
     textMuted: '#666666',
     white: '#FFFFFF',
     pastelYellow: '#FFEFA6',
@@ -11,6 +11,8 @@ export const COLORS = {
     pastelPurple: '#E3D7FF',
     pastelBlue: '#CBE5FF',
     pastelGreen: '#D2F5E3',
+    activeTabBg: '#C8C8F8',   // Soft lavender highlight
+   inactiveTabBg: '#F5F5F8',
 };
 
 export const globalStyles = StyleSheet.create({

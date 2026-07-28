@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { authActions } from '../utils/auth';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -11,10 +10,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, globalStyles } from '../styles/globalStyles';
+import { ScreenProps } from '../navigation/types';
+import { globalStyles } from '../styles/globalStyles';
+import { authActions } from '../utils/auth';
 import { storage } from '../utils/storage';
 
-export default function SignupScreen({ navigation }: any) {
+export default function SignupScreen({ navigation }: ScreenProps<'Signup'>) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -49,7 +50,6 @@ export default function SignupScreen({ navigation }: any) {
       >
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20 }}>
           <View style={globalStyles.loginHeader}>
-            <Text style={globalStyles.loginEmoji}>🌱</Text>
             <Text style={globalStyles.title}>Create Account</Text>
             <Text style={globalStyles.subtitle}>Start your habit journey today</Text>
           </View>

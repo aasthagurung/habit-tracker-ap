@@ -13,9 +13,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { globalStyles } from '../styles/globalStyles';
 import { authActions } from '../utils/auth';
 import { storage } from '../utils/storage';
+import { ScreenProps } from '../navigation/types';
 
-export default function LoginScreen({ navigation }: any) {
-  const [email, setEmail] = useState('');
+export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -28,7 +28,6 @@ export default function LoginScreen({ navigation }: any) {
     setIsLoading(true);
     try {
       await authActions.login(email.trim(), password);
-
       await storage.setLoginStatus(true);
 
       const profile = await storage.getUserProfile();
@@ -53,7 +52,6 @@ export default function LoginScreen({ navigation }: any) {
       >
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 20 }}>
           <View style={globalStyles.loginHeader}>
-            <Text style={globalStyles.loginEmoji}>👋</Text>
             <Text style={globalStyles.title}>Welcome Back!</Text>
             <Text style={globalStyles.subtitle}>Login to continue your habit journey</Text>
           </View>

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TabScreenProps } from '../navigation/types';
 import { COLORS, globalStyles } from '../styles/globalStyles';
 import { storage } from '../utils/storage';
 
 const COLOR_OPTIONS = [COLORS.pastelYellow, COLORS.pastelPink, COLORS.pastelPurple, COLORS.pastelBlue, COLORS.pastelGreen];
 
-export default function AddHabitScreen({ navigation }: any) {
-  const [title, setTitle] = useState('');
+export default function AddHabitScreen({ navigation }: TabScreenProps<'Add'>) {
+    const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [selectedColor, setSelectedColor] = useState(COLOR_OPTIONS[0]);
 
