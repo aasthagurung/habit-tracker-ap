@@ -59,7 +59,7 @@ export const scheduleHabitReminder = async (habit: Habit) => {
   try {
     const identifier = await Notifications.scheduleNotificationAsync({
       content: {
-        title: `⏰ ${habit.title} Reminder`,
+        title: `${habit.title} Reminder`,
         body: habit.description 
           ? `Time to complete: ${habit.description}` 
           : `Time to complete your habit!`,
@@ -76,7 +76,7 @@ export const scheduleHabitReminder = async (habit: Habit) => {
     });
     
     notificationIds.push(identifier);
-    console.log(`✅ Scheduled reminder for "${habit.title}" at ${habit.reminderTime}`);
+    console.log(`Scheduled reminder for "${habit.title}" at ${habit.reminderTime}`);
     return identifier;
   } catch (error) {
     console.error(`Failed to schedule reminder for "${habit.title}":`, error);
@@ -90,7 +90,7 @@ export const scheduleRemindersForAllHabits = async (habits: Habit[]) => {
   // Cancel all existing notifications first
   await cancelAllNotifications();
   
-  console.log(`📅 Scheduling reminders for ${habits.length} habits...`);
+  console.log(`Scheduling reminders for ${habits.length} habits...`);
   
   // Schedule new ones for each habit with reminder time
   let scheduledCount = 0;
@@ -101,7 +101,7 @@ export const scheduleRemindersForAllHabits = async (habits: Habit[]) => {
     }
   }
   
-  console.log(`✅ Scheduled ${scheduledCount} reminders`);
+  console.log(`Scheduled ${scheduledCount} reminders`);
 };
 
 /**
@@ -111,7 +111,7 @@ export const cancelNotification = async (identifier: string) => {
   try {
     await Notifications.cancelScheduledNotificationAsync(identifier);
     notificationIds = notificationIds.filter(id => id !== identifier);
-    console.log(`❌ Cancelled notification: ${identifier}`);
+    console.log(`Cancelled notification: ${identifier}`);
   } catch (error) {
     console.error('Failed to cancel notification:', error);
   }
@@ -124,7 +124,7 @@ export const cancelAllNotifications = async () => {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
     notificationIds = [];
-    console.log('❌ Cancelled all notifications');
+    console.log('Cancelled all notifications');
   } catch (error) {
     console.error('Failed to cancel all notifications:', error);
   }
@@ -141,7 +141,7 @@ export const cancelNotificationForHabit = async (habitId: string) => {
     const habits = await storage.getHabits();
     const filteredHabits = habits.filter(h => h.id !== habitId);
     await scheduleRemindersForAllHabits(filteredHabits);
-    console.log(`❌ Cancelled notification for habit: ${habitId}`);
+    console.log(`Cancelled notification for habit: ${habitId}`);
   } catch (error) {
     console.error('Failed to cancel notification for habit:', error);
   }
@@ -153,7 +153,7 @@ export const cancelNotificationForHabit = async (habitId: string) => {
 export const setupNotificationResponseHandler = (navigation: any) => {
   const subscription = Notifications.addNotificationResponseReceivedListener(response => {
     const habitId = response.notification.request.content.data?.habitId;
-    console.log(`🔔 Notification tapped for habit: ${habitId}`);
+    console.log(`Notification tapped for habit: ${habitId}`);
     
     if (habitId) {
       // Navigate to the home screen
@@ -175,9 +175,9 @@ export const getPushToken = async (): Promise<string | null> => {
 
   try {
     const token = await Notifications.getExpoPushTokenAsync({
-      projectId: 'your-project-id', // Replace with your Expo project ID
+      projectId: 'habittracker-5bae4', // Replace with your Expo project ID
     });
-    console.log('📱 Push token:', token);
+    console.log('Push token:', token);
     return token.data;
   } catch (error) {
     console.error('Failed to get push token:', error);
@@ -214,7 +214,7 @@ export const sendTestNotification = async () => {
         seconds: 2,
       },
     });
-    console.log('✅ Test notification scheduled');
+    console.log('Test notification scheduled');
   } catch (error) {
     console.error('Failed to send test notification:', error);
   }
